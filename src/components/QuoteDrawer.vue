@@ -12,6 +12,10 @@ const props = defineProps({
 const emit = defineEmits(['close', 'removeService', 'clearServices'])
 
 const submitted = ref(false)
+const sending = ref(false)
+const errorMsg = ref('')
+const submittedName = ref('')
+const submittedCity = ref('')
 
 const form = reactive({
   firstName: '',
@@ -27,15 +31,68 @@ const form = reactive({
 watch(
   () => props.open,
   (isOpen) => {
-    if (isOpen) submitted.value = false
+    if (isOpen) {
+      submitted.value = false
+      errorMsg.value = ''
+    }
   }
 )
 
-const handleSubmit = () => {
-  submitted.value = true
-  setTimeout(() => {
+const handleSubmit = async () => {
+  if (sending.value) return
+  sending.value = true
+  errorMsg.value = ''
+
+  try {
+    const response = await fetch('https://formsubmit.co/ajax/ken@greenblademowing.com.au', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        _subject: `New Green Blade Quote: ${form.firstName} ${form.lastName} (${form.city})`,
+        _template: 'table',
+        _replyto: form.email,
+        'Property Type': props.propertyType,
+        'Requested Services':
+          props.selectedServices?.length > 0
+            ? props.selectedServices.join(', ')
+            : 'General Quote Inquiry',
+        'First Name': form.firstName,
+        'Last Name': form.lastName,
+        Email: form.email,
+        Phone: form.phone,
+        'Street Address': form.streetAddress,
+        'City / Suburb': form.city,
+        'Property Notes': form.notes || 'None provided',
+        'SMS Consent': form.agreeSms ? 'Agreed to receive texts' : 'No',
+      }),
+    })
+
+    const data = await response.json()
+    if (!response.ok || data.success === 'false') {
+      throw new Error('Could not send quote request.')
+    }
+
+    submittedName.value = form.firstName
+    submittedCity.value = form.city
+    submitted.value = true
+
+    form.firstName = ''
+    form.lastName = ''
+    form.email = ''
+    form.streetAddress = ''
+    form.city = ''
+    form.phone = ''
+    form.notes = ''
+
     emit('clearServices')
-  }, 400)
+  } catch (err) {
+    errorMsg.value = `Could not send automatically. Please call ${businessInfo.phone} or email ken@greenblademowing.com.au directly.`
+  } finally {
+    sending.value = false
+  }
 }
 </script>
 
@@ -96,8 +153,8 @@ const handleSubmit = () => {
         </div>
         <h3 class="mt-4 text-2xl font-bold">Estimate Requested</h3>
         <p class="mt-2 max-w-xs text-sm" style="color: var(--text-secondary)">
-          Thanks, {{ form.firstName }}! Green Blade Mowing Solutions will review your property in
-          {{ form.city || 'Southeast Melbourne' }} and confirm your schedule shortly.
+          Thanks, {{ submittedName }}! Green Blade Mowing Solutions has received your request for
+          {{ submittedCity || 'Southeast Melbourne' }} and will confirm your schedule shortly.
         </p>
         <button
           type="button"
@@ -226,11 +283,15 @@ const handleSubmit = () => {
         </div>
 
         <label class="flex items-start gap-2.5 text-xs leading-relaxed" style="color: var(--text-secondary)">
-          <input v-model="form.agreeSms" type="checkbox" required class="mt-0.5 accent-[#3d5740]" />
+          <input v-model="form.agreeSms" type="checkbox" required class="mt-0.5 accent-[#f2c12e]" />
           <span>
             By Submitting Your Phone Number, You Agree To "Start" Receiving Texts From Green Blade Mowing.
           </span>
         </label>
+
+        <p v-if="errorMsg" class="rounded-lg bg-black/25 p-3 text-xs text-[#f2c12e]">
+          {{ errorMsg }}
+        </p>
       </form>
     </div>
 
@@ -243,10 +304,11 @@ const handleSubmit = () => {
       <button
         type="submit"
         form="quote-drawer-form"
-        class="w-full rounded-full py-4 text-base font-medium transition active:scale-97"
+        :disabled="sending"
+        class="w-full rounded-full py-4 text-base font-medium transition active:scale-97 disabled:opacity-60"
         style="background: var(--accent); color: var(--accent-text)"
       >
-        Get Your Price Instantly
+        {{ sending ? 'Sending Quote Request...' : 'Get Your Price Instantly' }}
       </button>
     </div>
   </aside>

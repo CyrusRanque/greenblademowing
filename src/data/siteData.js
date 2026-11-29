@@ -2,8 +2,8 @@ export const businessInfo = {
   brand: 'Green Blade',
   fullName: 'Green Blade Mowing Solutions',
   tagline: 'Transforming lawns with precision.',
-  phone: '0480 758 829',
-  phoneHref: 'tel:0480758829',
+  phone: '0485 0716 10',
+  phoneHref: 'tel:0485071610',
   email: 'ken@greenblademowing.com.au',
   website: 'www.greenblademowing.com.au',
   base: 'Cranbourne, VIC',
@@ -18,7 +18,7 @@ export const HERO_FOCUSES = {
     badge: 'Cranbourne Base',
     headline: 'Consistent cuts & crisp edges.',
     sub: 'Scheduled cycles or one-off pre-sale lawn tidies across Melbourne’s outer south-east.',
-    img: '/images/index-slider-1.jpg',
+    img: '/images/lawn1.jpg',
   },
   hedges: {
     label: 'Hedge Trimming & Pruning',
@@ -48,8 +48,8 @@ export const SHOWCASE_STAGES = [
       'Whether you want regular maintenance or a full landscape refresh, our trusted team handles weeding, mulching, and green waste removal effortlessly.',
   },
   {
-    src: '/images/index-slider-1.jpg',
-    alt: 'Freshly mowed lawn with precision mower',
+    src: '/images/lawn1.jpg',
+    alt: 'Commercial zero-turn lawn mowing by Green Blade Mowing Solutions',
     title: 'Precision Lawn Mowing',
     sub: 'Consistent cut heights from our Cranbourne base across the outer south-east.',
     detail:
@@ -75,8 +75,26 @@ export const SHOWCASE_STAGES = [
 
 export const BENTO_IMAGES = {
   pruning: '/images/index-2-slider-21.jpg',
-  edgingAndGutters: '/images/index-2-slider-1.jpg',
+  edgingAndGutters: '/images/lawn2.jpg',
 }
+
+export const CREW_GALLERY = [
+  {
+    src: '/images/lawn1.jpg',
+    tag: 'Commercial Turf',
+    title: 'Zero-Turn Precision Mowing',
+  },
+  {
+    src: '/images/lawn2.jpg',
+    tag: 'Trim & Edging',
+    title: 'Ride-On & Border Trimming',
+  },
+  {
+    src: '/images/lawn3.jpg',
+    tag: 'Whipper Snipping',
+    title: 'Slope & Edge Clearing',
+  },
+]
 
 export const COMPARISON_PROJECTS = [
   {
@@ -90,14 +108,34 @@ export const COMPARISON_PROJECTS = [
       'Complete courtyard transformation from bare prepared soil to manicured stepping stones, lavender borders, roses, and fresh turf.',
   },
   {
-    id: 'frankston-008',
-    label: 'Frankston 008',
-    title: 'Frankston 008',
-    location: 'Frankston, VIC',
-    beforeImg: '/images/frankston-before.jpg',
-    afterImg: '/images/frankston-after.jpg',
+    id: 'carmen-project',
+    label: 'Front Yard Makeover',
+    title: 'Front Garden Transformation',
+    location: 'Southeast Melbourne',
+    beforeImg: '/images/carmen1.png',
+    afterImg: '/images/carmen2.jpg',
     summary:
-      'Overgrown yard transformed into a neat, vibrant outdoor space with sharp lawn lines and tidy perimeter beds.',
+      'Full front-bed clearing and redesign featuring decorative black and white river pebbles, feature boulders, hardy succulents, and vibrant seasonal plantings.',
+  },
+  {
+    id: 'gregg-project',
+    label: 'Driveway & Garden Bed',
+    title: 'Stone Driveway & Raised Garden Border',
+    location: 'Southeast Melbourne',
+    beforeImg: '/images/gregg1.jpg',
+    afterImg: '/images/gregg1.1.png',
+    summary:
+      'Gravel front yard transformed with natural crazy-paving stone, a curved retained garden bed border, lush flowering shrubs, and fresh lawn edging.',
+  },
+  {
+    id: 'gregg2-project',
+    label: 'Backyard Lawn & Hedge',
+    title: 'Full Backyard Turf & Perimeter Hedge Reset',
+    location: 'Southeast Melbourne',
+    beforeImg: '/images/gregg2.jpg',
+    afterImg: '/images/gregg2.2.png',
+    summary:
+      'Patchy bare-soil backyard transformed into lush green turf with a curved exposed-aggregate pathway, vibrant flowering hedges, and mulched garden beds.',
   },
 ]
 

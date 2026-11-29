@@ -1,4 +1,4 @@
-// Interactive 3D Rotating Architectural Topiary & Garden Elevation Wireframe
+// Interactive 3D Rotating Architectural Potted Garden Plant Wireframe
 export function initSpecsCanvas(canvas) {
   if (!canvas) return () => {}
   const ctx = canvas.getContext('2d')
@@ -6,7 +6,7 @@ export function initSpecsCanvas(canvas) {
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   let angle = 0
-  const targetSpeed = 0.008
+  const targetSpeed = 0.007
   let hoverBoost = 0
   let rafId = 0
 
@@ -33,19 +33,6 @@ export function initSpecsCanvas(canvas) {
   window.addEventListener('resize', resize, { passive: true })
   resize()
 
-  // Sculpted garden topiary / hedge-crown silhouette rings
-  const rings = [
-    { y: -0.92, r: 0.44 }, // stone planter base
-    { y: -0.78, r: 0.48 },
-    { y: -0.62, r: 0.14 }, // pruned trunk
-    { y: -0.18, r: 0.14 },
-    { y: -0.02, r: 0.46 }, // lower sculpted tier
-    { y: 0.24, r: 0.56 },
-    { y: 0.52, r: 0.44 },
-    { y: 0.76, r: 0.26 },
-    { y: 0.94, r: 0.08 },  // precision apex
-  ]
-
   const draw = () => {
     resize()
     const w = canvas.width
@@ -54,48 +41,115 @@ export function initSpecsCanvas(canvas) {
 
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light'
     const strokeMain = isDark
-      ? 'rgba(239, 243, 241, 0.26)'
-      : 'rgba(17, 22, 20, 0.22)'
-    const strokeAccent = isDark
-      ? 'rgba(82, 122, 90, 0.9)'
-      : 'rgba(61, 87, 64, 0.9)'
+      ? 'rgba(255, 255, 255, 0.5)'
+      : 'rgba(20, 61, 37, 0.5)'
+    const strokeSoft = isDark
+      ? 'rgba(255, 255, 255, 0.22)'
+      : 'rgba(20, 61, 37, 0.2)'
+    const strokeYellow = isDark
+      ? 'rgba(242, 193, 46, 0.92)'
+      : 'rgba(204, 150, 12, 0.95)'
+    const leafFill = isDark
+      ? 'rgba(255, 255, 255, 0.06)'
+      : 'rgba(20, 61, 37, 0.05)'
 
+    const scale = Math.min(w * 0.36, h * 0.62)
     const cx = w * 0.7
-    const cy = h * 0.48
-    const scaleY = Math.min(w, h) * 0.36
-    const scaleX = scaleY * 0.85
+    const potBotY = h * 0.78
+    const potTopY = potBotY - scale * 0.32
+    const potTopR = scale * 0.34
+    const potBotR = scale * 0.23
 
     if (!prefersReduced) {
       angle += targetSpeed + hoverBoost
     }
 
     ctx.lineWidth = Math.max(1.2, w / 420)
-    for (let i = 0; i < rings.length; i++) {
-      const { y, r } = rings[i]
+
+    // 1. Wide Garden Planter Pot (3 horizontal rings + rotating ribs)
+    const potRings = [
+      { y: potBotY, r: potBotR, col: strokeMain },
+      { y: potTopY + scale * 0.05, r: potTopR * 0.96, col: strokeSoft },
+      { y: potTopY, r: potTopR * 1.04, col: strokeYellow },
+    ]
+
+    for (const ring of potRings) {
       ctx.beginPath()
-      ctx.strokeStyle = i === 4 || i === 5 ? strokeAccent : strokeMain
-      const rx = r * scaleX
-      const ry = r * scaleX * 0.24
-      const py = cy - y * scaleY
-      ctx.ellipse(cx, py, rx, ry, 0, 0, Math.PI * 2)
+      ctx.strokeStyle = ring.col
+      ctx.ellipse(cx, ring.y, ring.r, ring.r * 0.24, 0, 0, Math.PI * 2)
       ctx.stroke()
     }
 
-    const meridians = 12
-    for (let m = 0; m < meridians; m++) {
-      const theta = angle + (m * Math.PI * 2) / meridians
+    const ribs = 10
+    for (let i = 0; i < ribs; i++) {
+      const theta = angle + (i * Math.PI * 2) / ribs
       const cosT = Math.cos(theta)
       const sinT = Math.sin(theta)
-
       ctx.beginPath()
-      ctx.strokeStyle = m % 3 === 0 ? strokeAccent : strokeMain
-      for (let i = 0; i < rings.length; i++) {
-        const { y, r } = rings[i]
-        const px = cx + cosT * r * scaleX
-        const py = cy - y * scaleY + sinT * r * scaleX * 0.24
-        if (i === 0) ctx.moveTo(px, py)
-        else ctx.lineTo(px, py)
+      ctx.strokeStyle = strokeSoft
+      ctx.moveTo(cx + cosT * potBotR, potBotY + sinT * potBotR * 0.24)
+      ctx.lineTo(cx + cosT * potTopR, potTopY + sinT * potTopR * 0.24)
+      ctx.stroke()
+    }
+
+    // 2. Arching 3D Botanical Leaves (sorted back-to-front)
+    const numLeaves = 9
+    const leaves = []
+    for (let k = 0; k < numLeaves; k++) {
+      const theta = angle + (k * Math.PI * 2) / numLeaves
+      leaves.push({
+        k,
+        theta,
+        cosT: Math.cos(theta),
+        sinT: Math.sin(theta),
+        isInner: k % 2 === 0,
+      })
+    }
+    leaves.sort((a, b) => a.sinT - b.sinT)
+
+    const steps = 14
+    for (const leaf of leaves) {
+      const { cosT, sinT, isInner } = leaf
+      const maxReach = scale * (isInner ? 0.5 : 0.72)
+      const maxHeight = scale * (isInner ? 0.82 : 0.56)
+      const maxHalfW = scale * (isInner ? 0.085 : 0.1)
+
+      const leftPts = []
+      const rightPts = []
+      const veinPts = []
+
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps
+        const rad = scale * 0.04 + maxReach * Math.pow(t, 0.88)
+        const py = potTopY + scale * 0.03 - maxHeight * Math.sin(t * Math.PI * 0.74)
+        const halfW = maxHalfW * Math.sin(t * Math.PI)
+
+        const vx = cx + cosT * rad
+        const vy = py + sinT * rad * 0.26
+        veinPts.push({ x: vx, y: vy })
+
+        const ox = -sinT * halfW
+        const oy = cosT * halfW * 0.26
+        leftPts.push({ x: vx - ox, y: vy - oy })
+        rightPts.push({ x: vx + ox, y: vy + oy })
       }
+
+      // Leaf silhouette fill & outline
+      ctx.beginPath()
+      ctx.moveTo(leftPts[0].x, leftPts[0].y)
+      for (let s = 1; s <= steps; s++) ctx.lineTo(leftPts[s].x, leftPts[s].y)
+      for (let s = steps - 1; s >= 0; s--) ctx.lineTo(rightPts[s].x, rightPts[s].y)
+      ctx.closePath()
+      ctx.fillStyle = leafFill
+      ctx.fill()
+      ctx.strokeStyle = strokeMain
+      ctx.stroke()
+
+      // Golden Yellow central leaf vein
+      ctx.beginPath()
+      ctx.strokeStyle = strokeYellow
+      ctx.moveTo(veinPts[0].x, veinPts[0].y)
+      for (let s = 1; s <= steps; s++) ctx.lineTo(veinPts[s].x, veinPts[s].y)
       ctx.stroke()
     }
 

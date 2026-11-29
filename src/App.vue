@@ -16,13 +16,14 @@ import {
   HERO_FOCUSES,
   SHOWCASE_STAGES,
   BENTO_IMAGES,
+  CREW_GALLERY,
   COMPARISON_PROJECTS,
   PROPERTY_TYPES,
   SERVICE_OPTIONS,
 } from './data/siteData'
 import QuoteDrawer from './components/QuoteDrawer.vue'
 
-// Starts in Bottle Green (#0F372B) + Bone (#EFE7DA) + Vermilion (#E8392B) Editorial Mode
+// Fresh Lawn Green + White + Golden Yellow Editorial Mode
 const theme = ref('dark')
 watch(
   theme,
@@ -163,9 +164,9 @@ onUnmounted(() => {
 <template>
   <div class="grain-overlay" aria-hidden="true" />
 
-<!-- Fixed Top Header: Green/White/Yellow Angled Trust Bar + Big Logo Navbar -->
+  <!-- Fixed Top Header: Green/White/Yellow Angled Trust Bar + Big Logo Navbar -->
   <header class="fixed inset-x-0 top-0 z-50 border-b backdrop-blur-lg transition-colors" style="border-color: rgba(255, 255, 255, 0.2)">
-    <!-- Top Angled Split Bar (Matched to Site Green, White & Golden Yellow Palette) -->
+    <!-- Top Angled Split Bar -->
     <div
       class="w-full border-b"
       style="
@@ -288,7 +289,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Center Poster Composition (Balanced Display Type + Tilting Garden Photo) -->
+      <!-- Center Poster Composition -->
       <div class="relative z-10 mx-auto my-auto flex w-full max-w-[1400px] flex-col items-center px-5 py-6 sm:px-10">
         <!-- Upper Editorial Line -->
         <h1 class="font-editorial pointer-events-none relative z-20 self-start text-[clamp(2.5rem,6vw,5.2rem)] leading-[0.92] tracking-[-0.02em]">
@@ -324,14 +325,14 @@ onUnmounted(() => {
 
         <!-- Lower Editorial Line -->
         <p class="font-editorial pointer-events-none relative z-20 self-end text-right text-[clamp(2.4rem,5.5vw,4.8rem)] italic leading-[0.92] tracking-[-0.02em]">
-          <span class="ml-3 italic sm:ml-5" style="color: var(--accent)">WITH</span>
+          <span class="mr-3 italic sm:mr-5" style="color: var(--accent)">WITH</span>
           PRECISION
         </p>
       </div>
 
       <!-- Bottom Action & Swatch Bar -->
       <div class="relative z-20 mx-auto flex w-full max-w-[1400px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-end sm:px-10">
-        <!-- Left Vermilion / Editorial CTA -->
+        <!-- Left CTA -->
         <div class="flex flex-wrap items-center gap-4">
           <button
             type="button"
@@ -466,7 +467,7 @@ onUnmounted(() => {
                 v-else
                 class="flex h-full w-full flex-col items-center justify-center bg-[#144435] p-6 text-center text-[#efe7da]"
               >
-                <span class="font-mono-spec rounded-full px-3 py-1 text-xs uppercase" style="background: var(--accent)">After</span>
+                <span class="font-mono-spec rounded-full px-3 py-1 text-xs font-bold uppercase text-black" style="background: var(--accent)">After</span>
                 <p class="font-editorial mt-2 text-3xl">{{ currentProject.title }}</p>
                 <p class="font-mono-spec mt-1 text-xs opacity-70">Drop photo: public{{ currentProject.afterImg }}</p>
               </div>
@@ -596,7 +597,7 @@ onUnmounted(() => {
       </div>
     </section>
 
-    <!-- SECTION 4: Asymmetric 3-Tile Editorial Bento -->
+    <!-- SECTION 4: Asymmetric 3-Tile Editorial Bento + 3-Photo Crew Gallery -->
     <section id="craft" class="py-20 sm:py-28">
       <div class="mx-auto max-w-[1400px] px-5 sm:px-10">
         <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -646,7 +647,7 @@ onUnmounted(() => {
             <img
               v-if="!imgFailed['bento-gutters']"
               :src="BENTO_IMAGES.edgingAndGutters"
-              alt="Precision edging and yard care"
+              alt="Precision edging and gutter clearing"
               class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               @error="markFailed('bento-gutters')"
             />
@@ -654,7 +655,7 @@ onUnmounted(() => {
               class="relative z-10 p-7 text-[#efe7da]"
               style="background: linear-gradient(to top, rgba(8, 28, 22, 0.94) 0%, rgba(8, 28, 22, 0.45) 65%, transparent 100%)"
             >
-              <h3 class="font-editorial text-3xl">Garden Cleaning &amp; Edging</h3>  
+              <h3 class="font-editorial text-3xl">Gutter Cleaning &amp; Edging</h3>
               <p class="mt-1.5 text-sm text-[#efe7da]/85">
                 Crisp lawn borders plus hand-cleared gutters with roofline reports—tailored for eucalypt canopies that shed year-round.
               </p>
@@ -679,6 +680,34 @@ onUnmounted(() => {
               >
                 Outer SE Vic
               </span>
+            </div>
+          </article>
+        </div>
+
+        <!-- 3-Photo Crew In Action Strip (lawn1, lawn2, lawn3) -->
+        <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+          <article
+            v-for="item in CREW_GALLERY"
+            :key="item.src"
+            class="group relative h-64 overflow-hidden rounded-[12px] border sm:h-72"
+            style="background: var(--surface); border-color: var(--border)"
+          >
+            <img
+              :src="item.src"
+              :alt="item.title"
+              class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+            />
+            <div
+              class="absolute inset-0 flex flex-col justify-end p-5 text-white"
+              style="background: linear-gradient(to top, rgba(14, 56, 32, 0.88) 0%, rgba(14, 56, 32, 0.25) 55%, transparent 100%)"
+            >
+              <span
+                class="font-mono-spec w-fit rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black"
+                style="background: var(--accent)"
+              >
+                {{ item.tag }}
+              </span>
+              <h4 class="font-editorial mt-2 text-2xl leading-none">{{ item.title }}</h4>
             </div>
           </article>
         </div>
@@ -753,7 +782,7 @@ onUnmounted(() => {
               <div class="relative h-full w-full overflow-hidden lg:rounded-bl-[160px]">
                 <img
                   v-if="!imgFailed['flyer-garden']"
-                  src="/images/index-2-slider-31.jpg"
+                  :src="'/images/index-2-slider-31.jpg'"
                   alt="Green Blade Mowing landscaped garden"
                   class="h-full w-full object-cover"
                   @error="markFailed('flyer-garden')"
@@ -775,7 +804,7 @@ onUnmounted(() => {
         </div>
       </div>
     </section>
-    
+
     <!-- SECTION 5: Interactive Quote Configurator -->
     <section id="order" class="py-24 sm:py-32">
       <div class="mx-auto grid max-w-[1400px] items-center gap-12 px-5 sm:px-10 lg:grid-cols-12">
