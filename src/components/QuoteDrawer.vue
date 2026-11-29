@@ -3,6 +3,8 @@ import { reactive, ref, watch } from 'vue'
 import { X, CheckCircle2 } from 'lucide-vue-next'
 import { businessInfo } from '../data/siteData'
 
+const WEB3FORMS_KEY = '0f68a682-a23a-423a-a2b5-8e9a60ba4738'
+
 const props = defineProps({
   open: Boolean,
   propertyType: String,
@@ -44,16 +46,17 @@ const handleSubmit = async () => {
   errorMsg.value = ''
 
   try {
-    const response = await fetch('https://formsubmit.co/ajax/ken@greenblademowing.com.au', {
+    const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Accept: 'application/json',
       },
       body: JSON.stringify({
-        _subject: `New Green Blade Quote: ${form.firstName} ${form.lastName} (${form.city})`,
-        _template: 'table',
-        _replyto: form.email,
+        access_key: WEB3FORMS_KEY,
+        subject: `New Green Blade Quote: ${form.firstName} ${form.lastName} (${form.city})`,
+        from_name: 'Green Blade Mowing Website',
+        replyto: form.email,
         'Property Type': props.propertyType,
         'Requested Services':
           props.selectedServices?.length > 0
@@ -71,8 +74,8 @@ const handleSubmit = async () => {
     })
 
     const data = await response.json()
-    if (!response.ok || data.success === 'false') {
-      throw new Error('Could not send quote request.')
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Could not send quote request.')
     }
 
     submittedName.value = form.firstName
@@ -89,7 +92,7 @@ const handleSubmit = async () => {
 
     emit('clearServices')
   } catch (err) {
-    errorMsg.value = `Could not send automatically. Please call ${businessInfo.phone} or email ken@greenblademowing.com.au directly.`
+    errorMsg.value = `${err.message} Please call ${businessInfo.phone} or email ${businessInfo.email}.`
   } finally {
     sending.value = false
   }
