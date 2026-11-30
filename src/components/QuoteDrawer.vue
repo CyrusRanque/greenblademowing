@@ -12,6 +12,12 @@ const props = defineProps({
   selectedServices: Array,
 })
 
+const handlePhoneInput = (e) => {
+  const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 15)
+  form.phone = digitsOnly
+  e.target.value = digitsOnly
+}
+
 const emit = defineEmits(['close', 'removeService', 'clearServices'])
 
 const submitted = ref(false)
@@ -372,12 +378,18 @@ const handleSubmit = async () => {
               style="background: var(--bg); border-color: var(--border)"
             />
           </div>
-          <div>
+         <div>
             <label class="text-xs font-medium" style="color: var(--text-secondary)">Phone *</label>
             <input
-              v-model="form.phone"
+              :value="form.phone"
+              @input="handlePhoneInput"
               type="tel"
+              inputmode="numeric"
+              pattern="[0-9]{8,15}"
+              minlength="8"
+              maxlength="15"
               required
+              title="Please enter numbers only (8 to 15 digits)"
               :placeholder="businessInfo.phone"
               class="mt-1 w-full rounded-[12px] border px-3.5 py-2.5 text-sm outline-none"
               style="background: var(--bg); border-color: var(--border)"
@@ -386,7 +398,7 @@ const handleSubmit = async () => {
         </div>
 
         <div>
-          <label class="text-xs font-medium" style="color: var(--text-secondary)">Property Notes</label>
+          <label class="text-xs font-medium" style="color: var(--text-secondary)">Property Size</label>
           <textarea
             v-model="form.notes"
             rows="2"

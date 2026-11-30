@@ -34,18 +34,18 @@ export const HERO_FOCUSES = {
     badge: 'Scheduled Roofline Care',
     headline: 'Clean gutters & rooflines.',
     sub: 'Scheduled hand-cleared gutters and downpipes with roofline reports built for eucalypt canopies.',
-    img: '/images/index-2-slider-31.jpg',
+    img: '/images/gutter.jpg',
   },
 }
 
 export const SHOWCASE_STAGES = [
   {
-    src: '/images/index-2-slider-31.jpg',
-    alt: 'Lush residential garden path maintained by Green Blade Mowing Solutions',
-    title: 'Garden Maintenance',
-    sub: 'Top-quality residential and commercial garden care across Southeast Melbourne.',
+    src: '/images/gutter.jpg',
+    alt: 'Scheduled hand-cleared gutter cleaning and roofline inspection',
+    title: 'Gutter Cleaning',
+    sub: 'Scheduled hand-cleared gutters and downpipes across Melbourne’s outer south-east.',
     detail:
-      'Whether you want regular maintenance or a full landscape refresh, our trusted team handles weeding, mulching, and green waste removal effortlessly.',
+      'Because eucalypt canopy sheds bark, gum nuts, and leaves year-round, we clear gutters by hand and report back on the roofline on a confirmed visit—never an emergency callout.',
   },
   {
     src: '/images/lawn1.jpg',
@@ -75,7 +75,7 @@ export const SHOWCASE_STAGES = [
 
 export const BENTO_IMAGES = {
   pruning: '/images/index-2-slider-21.jpg',
-  edgingAndGutters: '/images/lawn2.jpg',
+  edgingAndGutters: '/images/gutter.jpg',
 }
 
 export const CREW_GALLERY = [

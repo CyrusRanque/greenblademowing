@@ -100,6 +100,27 @@ const removeService = (name) => {
   selectedServices.value = selectedServices.value.filter((s) => s !== name)
 }
 
+const phoneCopied = ref(false)
+let copyTimer = null
+
+const handlePhoneClick = async (e) => {
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)
+  if (isMobile) return // Phones open the dialer normally
+
+  // Desktop: prevent Windows "Pick an app" popup and copy the number instead
+  e.preventDefault()
+  try {
+    await navigator.clipboard.writeText(businessInfo.phone)
+  } catch {
+    // Ignore clipboard permission errors
+  }
+  phoneCopied.value = true
+  clearTimeout(copyTimer)
+  copyTimer = setTimeout(() => {
+    phoneCopied.value = false
+  }, 3000)
+}
+
 const imgFailed = ref({})
 const markFailed = (key) => {
   imgFailed.value[key] = true
@@ -156,6 +177,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   clearTimeout(stageTimer)
+  clearTimeout(copyTimer)
   cleanupHeroGl()
   cleanupSpecsGl()
 })
@@ -345,6 +367,7 @@ onUnmounted(() => {
           </button>
           <a
             :href="businessInfo.phoneHref"
+            @click="handlePhoneClick"
             class="font-mono-spec inline-flex items-center gap-2 rounded-full border px-5 py-3.5 text-xs uppercase tracking-[0.14em] transition hover:opacity-80"
             style="border-color: var(--border-strong)"
           >
@@ -647,7 +670,7 @@ onUnmounted(() => {
             <img
               v-if="!imgFailed['bento-gutters']"
               :src="BENTO_IMAGES.edgingAndGutters"
-              alt="Precision edging and gutter clearing"
+              alt="Scheduled hand-cleared gutter cleaning"
               class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               @error="markFailed('bento-gutters')"
             />
@@ -657,7 +680,7 @@ onUnmounted(() => {
             >
               <h3 class="font-editorial text-3xl">Gutter Cleaning</h3>
               <p class="mt-1.5 text-sm text-[#efe7da]/85">
-                Crisp lawn borders plus hand-cleared gutters with roofline reports—tailored for eucalypt canopies that shed year-round.
+                Hand-cleared gutters and downpipes with roofline reports—tailored for eucalypt canopies that shed year-round.
               </p>
             </div>
           </article>
@@ -743,9 +766,18 @@ onUnmounted(() => {
 
               <!-- Lower Sweeping Green Wave: Services + Contact -->
               <div class="relative flex-1 rounded-tr-[110px] bg-[#1e5736] px-7 py-10 text-white sm:rounded-tr-[160px] sm:px-12 sm:py-12">
-                <p class="font-mono-spec text-xs font-medium uppercase tracking-[0.22em]" style="color: #f2c12e">
-                  Services :
-                </p>
+              <div class="flex flex-wrap items-center gap-3">
+                  <span class="font-mono-spec text-sm font-bold uppercase tracking-[0.2em] text-white sm:text-base">
+                    Services :
+                  </span>
+                  <a
+                    href="#order"
+                    class="inline-flex items-center gap-2 rounded-full bg-[#f2c12e] px-4 py-1.5 text-sm font-bold text-[#0f3820] shadow-md transition hover:scale-[1.03] hover:bg-[#ffd147] sm:text-base"
+                  >
+                    <span>Click here to add services</span>
+                    <ArrowRight class="h-4 w-4" />
+                  </a>
+                </div>
 
                 <ul class="mt-4 space-y-2.5 text-xl font-semibold sm:text-2xl">
                   <li v-for="opt in SERVICE_OPTIONS" :key="opt.id">
@@ -763,6 +795,7 @@ onUnmounted(() => {
                 <div class="mt-9 border-t border-white/20 pt-6">
                   <a
                     :href="businessInfo.phoneHref"
+                    @click="handlePhoneClick"
                     class="block text-2xl font-bold tracking-tight text-white transition hover:text-[#f2c12e] sm:text-3xl"
                   >
                     contact us @ {{ businessInfo.phone }}
@@ -946,6 +979,16 @@ onUnmounted(() => {
       <span>&copy; {{ new Date().getFullYear() }} {{ businessInfo.fullName }} &bull; {{ businessInfo.phone }}</span>
     </div>
   </footer>
+
+  <!-- Desktop Phone Copied Toast -->
+  <div
+    v-if="phoneCopied"
+    class="font-mono-spec fixed bottom-6 left-1/2 z-90 flex -translate-x-1/2 items-center gap-2 rounded-full px-5 py-3 text-xs font-bold uppercase tracking-wider shadow-2xl"
+    style="background: var(--accent); color: var(--accent-text)"
+  >
+    <Check class="h-4 w-4" />
+    <span>Number copied: {{ businessInfo.phone }}</span>
+  </div>
 
   <QuoteDrawer
     :open="drawerOpen"
