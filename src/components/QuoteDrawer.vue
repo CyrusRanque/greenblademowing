@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, watch } from 'vue'
+import { reactive, ref, computed, watch } from 'vue'
 import { X, CheckCircle2, Upload, Image as ImageIcon } from 'lucide-vue-next'
 import { businessInfo } from '../data/siteData'
 
@@ -35,6 +35,12 @@ const form = reactive({
   agreeSms: true,
 })
 
+const fileSizeText = computed(() => {
+  if (!areaFile.value) return ''
+  const kb = areaFile.value.size / 1024
+  return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`
+})
+
 watch(
   () => props.open,
   (isOpen) => {
@@ -45,7 +51,58 @@ watch(
   }
 )
 
-const handleFileChange = (e) => {
+// Automatically compress large smartphone photos so they upload fast & reliably
+const compressImage = (file) =>
+  new Promise((resolve) => {
+    if (file.size <= 1.5 * 1024 * 1024) {
+      resolve(file)
+      return
+    }
+    const img = new Image()
+    const objUrl = URL.createObjectURL(file)
+    img.onload = () => {
+      URL.revokeObjectURL(objUrl)
+      const maxDim = 1600
+      let { width, height } = img
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width)
+          width = maxDim
+        } else {
+          width = Math.round((width * maxDim) / height)
+          height = maxDim
+        }
+      }
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(file)
+        return
+      }
+      ctx.drawImage(img, 0, 0, width, height)
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file)
+            return
+          }
+          const cleanName = file.name.replace(/\.[^.]+$/, '') + '.jpg'
+          resolve(new File([blob], cleanName, { type: 'image/jpeg' }))
+        },
+        'image/jpeg',
+        0.85
+      )
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl)
+      resolve(file)
+    }
+    img.src = objUrl
+  })
+
+const handleFileChange = async (e) => {
   const file = e.target.files?.[0]
   if (!file) return
 
@@ -53,15 +110,16 @@ const handleFileChange = (e) => {
     errorMsg.value = 'Please select an image file (JPG, PNG, or WebP).'
     return
   }
-  if (file.size > 10 * 1024 * 1024) {
-    errorMsg.value = 'Image must be smaller than 10 MB.'
+  if (file.size > 25 * 1024 * 1024) {
+    errorMsg.value = 'Image must be smaller than 25 MB.'
     return
   }
 
   errorMsg.value = ''
+  const readyFile = await compressImage(file)
   if (areaPreviewUrl.value) URL.revokeObjectURL(areaPreviewUrl.value)
-  areaFile.value = file
-  areaPreviewUrl.value = URL.createObjectURL(file)
+  areaFile.value = readyFile
+  areaPreviewUrl.value = URL.createObjectURL(readyFile)
 }
 
 const removeAreaImage = () => {
@@ -81,7 +139,7 @@ const uploadAreaImage = async (file) => {
   })
   const imgData = await res.json()
   if (!res.ok || !imgData.success) {
-    throw new Error('Could not upload Area of Work image. Please try a smaller photo.')
+    throw new Error('Could not upload Area of Work image. Please try another photo.')
   }
   return imgData.data.url
 }
@@ -360,31 +418,50 @@ const handleSubmit = async () => {
           >
             <Upload class="h-5 w-5" style="color: var(--accent)" />
             <span class="text-xs font-medium">Upload a photo of your yard or garden area</span>
-            <span class="text-[11px]" style="color: var(--text-secondary)">JPG, PNG or WebP (max 10 MB)</span>
+            <span class="text-[11px]" style="color: var(--text-secondary)">JPG, PNG or WebP (max 25 MB)</span>
           </button>
 
+          <!-- Clear Attached Confirmation Card -->
           <div
             v-else
-            class="mt-1 overflow-hidden rounded-[12px] border"
-            style="background: var(--bg); border-color: var(--border)"
+            class="mt-1 overflow-hidden rounded-[12px] border-2"
+            style="background: var(--bg); border-color: var(--accent)"
           >
-            <img
-              :src="areaPreviewUrl"
-              alt="Area of work preview"
-              class="h-36 w-full object-cover"
-            />
-            <div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+            <div class="relative">
+              <img
+                :src="areaPreviewUrl"
+                alt="Area of work preview"
+                class="h-36 w-full object-cover"
+              />
+              <span
+                class="absolute left-2.5 top-2.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold shadow-md"
+                style="background: var(--accent); color: var(--accent-text)"
+              >
+                <CheckCircle2 class="h-3.5 w-3.5" />
+                Photo Attached &amp; Ready ({{ fileSizeText }})
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs">
               <div class="flex items-center gap-1.5 truncate">
                 <ImageIcon class="h-3.5 w-3.5 shrink-0" style="color: var(--accent)" />
-                <span class="truncate">{{ areaFile?.name }}</span>
+                <span class="truncate font-medium">{{ areaFile?.name }}</span>
               </div>
-              <button
-                type="button"
-                @click="removeAreaImage"
-                class="shrink-0 font-semibold text-[#f2c12e] hover:underline"
-              >
-                Remove
-              </button>
+              <div class="flex shrink-0 items-center gap-3">
+                <button
+                  type="button"
+                  @click="fileInputRef?.click()"
+                  class="font-semibold opacity-80 hover:underline"
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  @click="removeAreaImage"
+                  class="font-semibold text-[#f2c12e] hover:underline"
+                >
+                  Remove
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -415,7 +492,7 @@ const handleSubmit = async () => {
         class="w-full rounded-full py-4 text-base font-medium transition active:scale-97 disabled:opacity-60"
         style="background: var(--accent); color: var(--accent-text)"
       >
-        {{ sending ? 'Sending Quote Request...' : 'Get Your Price Instantly' }}
+        {{ sending ? 'Uploading Photo & Sending Quote...' : 'Get Your Price Instantly' }}
       </button>
     </div>
   </aside>
