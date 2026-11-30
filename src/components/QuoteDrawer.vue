@@ -3,7 +3,7 @@ import { reactive, ref, watch } from 'vue'
 import { X, CheckCircle2 } from 'lucide-vue-next'
 import { businessInfo } from '../data/siteData'
 
-const WEB3FORMS_KEY = '0f68a682-a23a-423a-a2b5-8e9a60ba4738'
+const WEB3FORMS_KEY = '3ffd5729-5968-4406-888c-578d699004fe'
 
 const props = defineProps({
   open: Boolean,
