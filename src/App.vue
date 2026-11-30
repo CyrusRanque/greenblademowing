@@ -655,7 +655,7 @@ onUnmounted(() => {
               class="relative z-10 p-7 text-[#efe7da]"
               style="background: linear-gradient(to top, rgba(8, 28, 22, 0.94) 0%, rgba(8, 28, 22, 0.45) 65%, transparent 100%)"
             >
-              <h3 class="font-editorial text-3xl">Gutter Cleaning &amp; Edging</h3>
+              <h3 class="font-editorial text-3xl">Gutter Cleaning</h3>
               <p class="mt-1.5 text-sm text-[#efe7da]/85">
                 Crisp lawn borders plus hand-cleared gutters with roofline reports—tailored for eucalypt canopies that shed year-round.
               </p>
