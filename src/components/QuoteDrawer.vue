@@ -1,9 +1,10 @@
 <script setup>
 import { reactive, ref, watch } from 'vue'
-import { X, CheckCircle2 } from 'lucide-vue-next'
+import { X, CheckCircle2, Upload, Image as ImageIcon } from 'lucide-vue-next'
 import { businessInfo } from '../data/siteData'
 
 const WEB3FORMS_KEY = '3ffd5729-5968-4406-888c-578d699004fe'
+const IMGBB_API_KEY = '72c4955f1d04d1bae18a6c3e1553aad6'
 
 const props = defineProps({
   open: Boolean,
@@ -18,6 +19,10 @@ const sending = ref(false)
 const errorMsg = ref('')
 const submittedName = ref('')
 const submittedCity = ref('')
+
+const areaFile = ref(null)
+const areaPreviewUrl = ref('')
+const fileInputRef = ref(null)
 
 const form = reactive({
   firstName: '',
@@ -40,12 +45,58 @@ watch(
   }
 )
 
+const handleFileChange = (e) => {
+  const file = e.target.files?.[0]
+  if (!file) return
+
+  if (!file.type.startsWith('image/')) {
+    errorMsg.value = 'Please select an image file (JPG, PNG, or WebP).'
+    return
+  }
+  if (file.size > 10 * 1024 * 1024) {
+    errorMsg.value = 'Image must be smaller than 10 MB.'
+    return
+  }
+
+  errorMsg.value = ''
+  if (areaPreviewUrl.value) URL.revokeObjectURL(areaPreviewUrl.value)
+  areaFile.value = file
+  areaPreviewUrl.value = URL.createObjectURL(file)
+}
+
+const removeAreaImage = () => {
+  if (areaPreviewUrl.value) URL.revokeObjectURL(areaPreviewUrl.value)
+  areaFile.value = null
+  areaPreviewUrl.value = ''
+  if (fileInputRef.value) fileInputRef.value.value = ''
+}
+
+const uploadAreaImage = async (file) => {
+  const body = new FormData()
+  body.append('image', file)
+
+  const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+    method: 'POST',
+    body,
+  })
+  const imgData = await res.json()
+  if (!res.ok || !imgData.success) {
+    throw new Error('Could not upload Area of Work image. Please try a smaller photo.')
+  }
+  return imgData.data.url
+}
+
 const handleSubmit = async () => {
   if (sending.value) return
   sending.value = true
   errorMsg.value = ''
 
   try {
+    let areaPhotoUrl = 'No photo attached'
+    if (areaFile.value) {
+      areaPhotoUrl = await uploadAreaImage(areaFile.value)
+    }
+
     const response = await fetch('https://api.web3forms.com/submit', {
       method: 'POST',
       headers: {
@@ -69,6 +120,7 @@ const handleSubmit = async () => {
         'Street Address': form.streetAddress,
         'City / Suburb': form.city,
         'Property Notes': form.notes || 'None provided',
+        'Area of Work Photo': areaPhotoUrl,
         'SMS Consent': form.agreeSms ? 'Agreed to receive texts' : 'No',
       }),
     })
@@ -89,6 +141,7 @@ const handleSubmit = async () => {
     form.city = ''
     form.phone = ''
     form.notes = ''
+    removeAreaImage()
 
     emit('clearServices')
   } catch (err) {
@@ -267,7 +320,7 @@ const handleSubmit = async () => {
               v-model="form.phone"
               type="tel"
               required
-              placeholder="0480 758 829"
+              :placeholder="businessInfo.phone"
               class="mt-1 w-full rounded-[12px] border px-3.5 py-2.5 text-sm outline-none"
               style="background: var(--bg); border-color: var(--border)"
             />
@@ -283,6 +336,57 @@ const handleSubmit = async () => {
             class="mt-1 w-full rounded-[12px] border px-3.5 py-2.5 text-sm outline-none"
             style="background: var(--bg); border-color: var(--border)"
           ></textarea>
+        </div>
+
+        <!-- Area of Work Image Upload -->
+        <div>
+          <label class="text-xs font-medium" style="color: var(--text-secondary)">
+            Area of Work (Optional Photo)
+          </label>
+          <input
+            ref="fileInputRef"
+            type="file"
+            accept="image/*"
+            class="hidden"
+            @change="handleFileChange"
+          />
+
+          <button
+            v-if="!areaPreviewUrl"
+            type="button"
+            @click="fileInputRef?.click()"
+            class="mt-1 flex w-full flex-col items-center justify-center gap-1.5 rounded-[12px] border border-dashed px-4 py-4 text-center transition hover:opacity-85"
+            style="background: var(--bg); border-color: var(--border-strong)"
+          >
+            <Upload class="h-5 w-5" style="color: var(--accent)" />
+            <span class="text-xs font-medium">Upload a photo of your yard or garden area</span>
+            <span class="text-[11px]" style="color: var(--text-secondary)">JPG, PNG or WebP (max 10 MB)</span>
+          </button>
+
+          <div
+            v-else
+            class="mt-1 overflow-hidden rounded-[12px] border"
+            style="background: var(--bg); border-color: var(--border)"
+          >
+            <img
+              :src="areaPreviewUrl"
+              alt="Area of work preview"
+              class="h-36 w-full object-cover"
+            />
+            <div class="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+              <div class="flex items-center gap-1.5 truncate">
+                <ImageIcon class="h-3.5 w-3.5 shrink-0" style="color: var(--accent)" />
+                <span class="truncate">{{ areaFile?.name }}</span>
+              </div>
+              <button
+                type="button"
+                @click="removeAreaImage"
+                class="shrink-0 font-semibold text-[#f2c12e] hover:underline"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
         </div>
 
         <label class="flex items-start gap-2.5 text-xs leading-relaxed" style="color: var(--text-secondary)">
